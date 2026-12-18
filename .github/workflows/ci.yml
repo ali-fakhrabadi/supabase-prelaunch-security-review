@@ -145,7 +145,7 @@ jobs:
   baseline:
     name: prelaunch-check still finds every seeded issue in the vulnerable baseline
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -159,7 +159,12 @@ jobs:
         working-directory: ../baseline
         run: |
           node scripts/gen-env.mjs --out .env
-          echo "COMPOSE_PROJECT_NAME=prelaunch-baseline" >> .env
+          {
+            echo "COMPOSE_PROJECT_NAME=prelaunch-baseline"
+            echo "DEV_UID=$(id -u)"
+            echo "DEV_GID=$(id -g)"
+            echo "FAKE_LLM_URL=http://fake-llm:8080/v1"
+          } >> .env
           docker compose --profile mock up -d --build
           for i in $(seq 1 60); do
             state=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q web)")
@@ -167,6 +172,15 @@ jobs:
             sleep 5
           done
           [ "$state" = healthy ]
+      # A fresh stack has no rows or files, so an anonymous read would prove nothing. The
+      # baseline's own security tests sign up users, open tickets and upload an attachment, like
+      # an app in use; they fail there by design, so their result is ignored.
+      - name: Put data in it by running the baseline's security tests (expected to fail)
+        working-directory: ../baseline
+        run: |
+          # npm's cache goes outside /work: the checker scans this directory for secrets.
+          docker compose --profile tools run --rm -T -e npm_config_cache=/tmp/npm-cache toolbox npm ci --no-audit --no-fund
+          docker compose --profile tools run --rm -T toolbox npx vitest run --project security || true
       - name: Run this commit's prelaunch-check against it and require exactly the expected findings
         run: |
           docker build -t prelaunch-check:ci checker
