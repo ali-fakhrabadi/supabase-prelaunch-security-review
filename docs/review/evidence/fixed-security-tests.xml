@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="29" failures="0" errors="0" time="8.527277919">
+    <testsuite name="tests/security/f01-service-role-key.test.ts" timestamp="2026-12-18T03:49:40.599Z" hostname="6914d1c161ff" tests="2" failures="0" errors="0" skipped="0" time="2.100746014">
+        <testcase classname="tests/security/f01-service-role-key.test.ts" name="F-01 service-role key in client code &gt; no NEXT_PUBLIC_ variable in the source carries a secret" time="0.012837776">
+        </testcase>
+        <testcase classname="tests/security/f01-service-role-key.test.ts" name="F-01 service-role key in client code &gt; the JavaScript the app serves to a signed-in user contains no service-role JWT" time="1.611999064">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f02-webhook-signature.test.ts" timestamp="2026-12-18T03:49:40.601Z" hostname="6914d1c161ff" tests="3" failures="0" errors="0" skipped="0" time="0.596543763">
+        <testcase classname="tests/security/f02-webhook-signature.test.ts" name="F-02 Stripe webhook signature &gt; rejects an unsigned event that would upgrade an organization to Pro" time="0.099124226">
+        </testcase>
+        <testcase classname="tests/security/f02-webhook-signature.test.ts" name="F-02 Stripe webhook signature &gt; rejects an event signed with another secret" time="0.039487412">
+        </testcase>
+        <testcase classname="tests/security/f02-webhook-signature.test.ts" name="F-02 Stripe webhook signature &gt; rejects a correctly signed event replayed after the 5 minute tolerance" time="0.007704561">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f03-definer-rpc.test.ts" timestamp="2026-12-18T03:49:40.603Z" hostname="6914d1c161ff" tests="4" failures="0" errors="0" skipped="0" time="0.63984959">
+        <testcase classname="tests/security/f03-definer-rpc.test.ts" name="F-03 SECURITY DEFINER function without an authorization check &gt; an outsider cannot make themselves owner of another organization" time="0.053974083">
+        </testcase>
+        <testcase classname="tests/security/f03-definer-rpc.test.ts" name="F-03 SECURITY DEFINER function without an authorization check &gt; a member cannot promote themselves" time="0.031059509">
+        </testcase>
+        <testcase classname="tests/security/f03-definer-rpc.test.ts" name="F-03 SECURITY DEFINER function without an authorization check &gt; a member cannot demote the owner" time="0.025804472">
+        </testcase>
+        <testcase classname="tests/security/f03-definer-rpc.test.ts" name="F-03 SECURITY DEFINER function without an authorization check &gt; the anon key cannot execute it at all" time="0.028652518">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f04-profiles-policy.test.ts" timestamp="2026-12-18T03:49:40.606Z" hostname="6914d1c161ff" tests="3" failures="0" errors="0" skipped="0" time="0.596023751">
+        <testcase classname="tests/security/f04-profiles-policy.test.ts" name="F-04 RLS policy `using (true)` on profiles &gt; the anon key reads no profiles" time="0.011424449">
+        </testcase>
+        <testcase classname="tests/security/f04-profiles-policy.test.ts" name="F-04 RLS policy `using (true)` on profiles &gt; a user cannot list profiles of people outside their organizations" time="0.007964269">
+        </testcase>
+        <testcase classname="tests/security/f04-profiles-policy.test.ts" name="F-04 RLS policy `using (true)` on profiles &gt; members still see each other, and everyone sees themselves" time="0.016272658">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f05-rls-disabled.test.ts" timestamp="2026-12-18T03:49:40.607Z" hostname="6914d1c161ff" tests="4" failures="0" errors="0" skipped="0" time="0.594654654">
+        <testcase classname="tests/security/f05-rls-disabled.test.ts" name="F-05 table without Row Level Security &gt; Row Level Security is enabled" time="0.054165562">
+        </testcase>
+        <testcase classname="tests/security/f05-rls-disabled.test.ts" name="F-05 table without Row Level Security &gt; the anon key cannot read tickets" time="0.009991069">
+        </testcase>
+        <testcase classname="tests/security/f05-rls-disabled.test.ts" name="F-05 table without Row Level Security &gt; the anon key cannot write or delete tickets" time="0.01639379">
+        </testcase>
+        <testcase classname="tests/security/f05-rls-disabled.test.ts" name="F-05 table without Row Level Security &gt; a user sees only their own tickets" time="0.015081345">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f06-idor.test.ts" timestamp="2026-12-18T03:49:40.610Z" hostname="6914d1c161ff" tests="3" failures="0" errors="0" skipped="0" time="0.689998133">
+        <testcase classname="tests/security/f06-idor.test.ts" name="F-06 cross-tenant IDOR in GET /api/v1/notes/:id &gt; another organization&apos;s note is not found" time="0.110903618">
+        </testcase>
+        <testcase classname="tests/security/f06-idor.test.ts" name="F-06 cross-tenant IDOR in GET /api/v1/notes/:id &gt; the author still gets the note" time="0.110988829">
+        </testcase>
+        <testcase classname="tests/security/f06-idor.test.ts" name="F-06 cross-tenant IDOR in GET /api/v1/notes/:id &gt; an anonymous request is rejected" time="0.00759726">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f07-storage-bucket.test.ts" timestamp="2026-12-18T03:49:40.611Z" hostname="6914d1c161ff" tests="4" failures="0" errors="0" skipped="0" time="0.942485594">
+        <testcase classname="tests/security/f07-storage-bucket.test.ts" name="F-07 public storage bucket &gt; the attachments bucket is private" time="0.051794338">
+        </testcase>
+        <testcase classname="tests/security/f07-storage-bucket.test.ts" name="F-07 public storage bucket &gt; the public object URL does not serve the file" time="0.012012187">
+        </testcase>
+        <testcase classname="tests/security/f07-storage-bucket.test.ts" name="F-07 public storage bucket &gt; the anon key cannot list the bucket" time="0.010088903">
+        </testcase>
+        <testcase classname="tests/security/f07-storage-bucket.test.ts" name="F-07 public storage bucket &gt; a user of another organization can neither list nor download the file" time="0.020533522">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f08-ai-limits.test.ts" timestamp="2026-12-18T03:49:40.613Z" hostname="6914d1c161ff" tests="2" failures="0" errors="0" skipped="0" time="1.477247551">
+        <testcase classname="tests/security/f08-ai-limits.test.ts" name="F-08 AI endpoint without cost controls &gt; a Free organization gets no AI requests" time="0.134917813">
+        </testcase>
+        <testcase classname="tests/security/f08-ai-limits.test.ts" name="F-08 AI endpoint without cost controls &gt; Pro requests are counted and limited to 5 per minute" time="0.783616607">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f09-cors-headers.test.ts" timestamp="2026-12-18T03:49:40.614Z" hostname="6914d1c161ff" tests="4" failures="0" errors="0" skipped="0" time="0.889728869">
+        <testcase classname="tests/security/f09-cors-headers.test.ts" name="F-09 permissive CORS and framing &gt; a preflight from another origin is not allowed" time="0.019664811">
+        </testcase>
+        <testcase classname="tests/security/f09-cors-headers.test.ts" name="F-09 permissive CORS and framing &gt; a credentialed request from another origin cannot read the response" time="0.198819048">
+        </testcase>
+        <testcase classname="tests/security/f09-cors-headers.test.ts" name="F-09 permissive CORS and framing &gt; the app&apos;s own origin is still allowed" time="0.006721101">
+        </testcase>
+        <testcase classname="tests/security/f09-cors-headers.test.ts" name="F-09 permissive CORS and framing &gt; pages cannot be framed by other sites" time="0.017862023">
+        </testcase>
+    </testsuite>
+</testsuites>

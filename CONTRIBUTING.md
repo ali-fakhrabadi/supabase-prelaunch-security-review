@@ -8,7 +8,7 @@ vulnerability** on GitHub instead.
 
 ## Development setup
 
-Start the stack as described in [Quick start](README.md#quick-start), then:
+Start the stack as described in [Run it](README.md#run-it), then:
 
 ```bash
 npm ci

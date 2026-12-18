@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="29" failures="25" errors="0" time="8.891403322">
+    <testsuite name="tests/security/f01-service-role-key.test.ts" timestamp="2026-12-18T03:41:09.057Z" hostname="79ec6eb7369e" tests="2" failures="2" errors="0" skipped="0" time="2.182981354">
+        <testcase classname="tests/security/f01-service-role-key.test.ts" name="F-01 service-role key in client code &gt; no NEXT_PUBLIC_ variable in the source carries a secret" time="0.036069249">
+            <failure message="expected [ &apos;src/lib/supabase/browser.ts&apos;, …(2) ] to deeply equal []" type="AssertionError">
+AssertionError: expected [ &apos;src/lib/supabase/browser.ts&apos;, …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   &quot;src/lib/supabase/browser.ts&quot;,
++   &quot;Dockerfile&quot;,
++   &quot;compose.yaml&quot;,
++ ]
+
+ ❯ tests/security/f01-service-role-key.test.ts:32:23
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f01-service-role-key.test.ts" name="F-01 service-role key in client code &gt; the JavaScript the app serves to a signed-in user contains no service-role JWT" time="1.638113047">
+            <failure message="expected [ Array(1) ] to deeply equal []" type="AssertionError">
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   &quot;/_next/static/chunks/2_d_h52pm7r68.js: service_role&quot;,
++ ]
+
+ ❯ tests/security/f01-service-role-key.test.ts:54:61
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f02-webhook-signature.test.ts" timestamp="2026-12-18T03:41:09.062Z" hostname="79ec6eb7369e" tests="3" failures="3" errors="0" skipped="0" time="0.68471353">
+        <testcase classname="tests/security/f02-webhook-signature.test.ts" name="F-02 Stripe webhook signature &gt; rejects an unsigned event that would upgrade an organization to Pro" time="0.185630538">
+            <failure message="expected 200 to be 400 // Object.is equality" type="AssertionError">
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/security/f02-webhook-signature.test.ts:58:24
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f02-webhook-signature.test.ts" name="F-02 Stripe webhook signature &gt; rejects an event signed with another secret" time="0.039215195">
+            <failure message="expected 200 to be 400 // Object.is equality" type="AssertionError">
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/security/f02-webhook-signature.test.ts:65:24
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f02-webhook-signature.test.ts" name="F-02 Stripe webhook signature &gt; rejects a correctly signed event replayed after the 5 minute tolerance" time="0.020552723">
+            <failure message="expected 200 to be 400 // Object.is equality" type="AssertionError">
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/security/f02-webhook-signature.test.ts:73:24
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f03-definer-rpc.test.ts" timestamp="2026-12-18T03:41:09.066Z" hostname="79ec6eb7369e" tests="4" failures="4" errors="0" skipped="0" time="0.569072299">
+        <testcase classname="tests/security/f03-definer-rpc.test.ts" name="F-03 SECURITY DEFINER function without an authorization check &gt; an outsider cannot make themselves owner of another organization" time="0.027266752">
+            <failure message="expected null not to be null" type="AssertionError">
+AssertionError: expected null not to be null
+ ❯ tests/security/f03-definer-rpc.test.ts:27:23
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f03-definer-rpc.test.ts" name="F-03 SECURITY DEFINER function without an authorization check &gt; a member cannot promote themselves" time="0.006901784">
+            <failure message="expected null not to be null" type="AssertionError">
+AssertionError: expected null not to be null
+ ❯ tests/security/f03-definer-rpc.test.ts:33:23
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f03-definer-rpc.test.ts" name="F-03 SECURITY DEFINER function without an authorization check &gt; a member cannot demote the owner" time="0.006432617">
+            <failure message="expected null not to be null" type="AssertionError">
+AssertionError: expected null not to be null
+ ❯ tests/security/f03-definer-rpc.test.ts:39:23
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f03-definer-rpc.test.ts" name="F-03 SECURITY DEFINER function without an authorization check &gt; the anon key cannot execute it at all" time="0.009853194">
+            <failure message="expected undefined to be &apos;42501&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected undefined to be &apos;42501&apos; // Object.is equality
+
+- Expected:
+&quot;42501&quot;
+
++ Received:
+undefined
+
+ ❯ tests/security/f03-definer-rpc.test.ts:45:25
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f04-profiles-policy.test.ts" timestamp="2026-12-18T03:41:09.071Z" hostname="79ec6eb7369e" tests="3" failures="2" errors="0" skipped="0" time="0.569863264">
+        <testcase classname="tests/security/f04-profiles-policy.test.ts" name="F-04 RLS policy `using (true)` on profiles &gt; the anon key reads no profiles" time="0.040690361">
+            <failure message="expected [ …(26) ] to deeply equal []" type="AssertionError">
+AssertionError: expected [ …(26) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     &quot;email&quot;: &quot;alice-a1a7b211@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;carol-3dde61ce@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;bob-16dbb41c@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;dave-e5f9b360@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;erin-fc654b9f@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;webhook-f19bc224@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;credits-owner-0192fba5@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;credits-mate-5eb95b46@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;credits-heavy-ef3331ad@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;credits-refund-513150bd@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;credits-outsider-c0ee2bd6@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f02-45f50b27@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f01-584a2b55@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f03-bob-07fb0223@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f03-alice-8bf91d19@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f03-carol-c1d3b835@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f09-60c7ac34@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f07-alice-832d3a83@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f07-bob-e8425346@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f05-alice-def2f7cd@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f05-bob-fac560db@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f08-free-8f64c947@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f08-pro-31eb7680@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f04-alice-3cd645c1@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f04-bob-853d8924@example.com&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f04-carol-c3359e26@example.com&quot;,
++   },
++ ]
+
+ ❯ tests/security/f04-profiles-policy.test.ts:20:24
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f04-profiles-policy.test.ts" name="F-04 RLS policy `using (true)` on profiles &gt; a user cannot list profiles of people outside their organizations" time="0.008192974">
+            <failure message="expected [ { …(2) }, { …(2) } ] to deeply equal []" type="AssertionError">
+AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     &quot;email&quot;: &quot;f04-alice-3cd645c1@example.com&quot;,
++     &quot;user_id&quot;: &quot;865513f4-bab0-4e86-9fb3-30a6d58c5d85&quot;,
++   },
++   {
++     &quot;email&quot;: &quot;f04-carol-c3359e26@example.com&quot;,
++     &quot;user_id&quot;: &quot;0f111033-5b1b-4c5f-98ff-73c03b9c02c7&quot;,
++   },
++ ]
+
+ ❯ tests/security/f04-profiles-policy.test.ts:25:24
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f04-profiles-policy.test.ts" name="F-04 RLS policy `using (true)` on profiles &gt; members still see each other, and everyone sees themselves" time="0.013872217">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f05-rls-disabled.test.ts" timestamp="2026-12-18T03:41:09.074Z" hostname="79ec6eb7369e" tests="4" failures="4" errors="0" skipped="0" time="0.643174469">
+        <testcase classname="tests/security/f05-rls-disabled.test.ts" name="F-05 table without Row Level Security &gt; Row Level Security is enabled" time="0.070781672">
+            <failure message="expected false to be true // Object.is equality" type="AssertionError">
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/security/f05-rls-disabled.test.ts:20:26
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f05-rls-disabled.test.ts" name="F-05 table without Row Level Security &gt; the anon key cannot read tickets" time="0.016217321">
+            <failure message="expected [ { …(2) } ] to deeply equal []" type="AssertionError">
+AssertionError: expected [ { …(2) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     &quot;email&quot;: &quot;f05-alice-def2f7cd@example.com&quot;,
++     &quot;message&quot;: &quot;My card number ends in 4242&quot;,
++   },
++ ]
+
+ ❯ tests/security/f05-rls-disabled.test.ts:25:24
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f05-rls-disabled.test.ts" name="F-05 table without Row Level Security &gt; the anon key cannot write or delete tickets" time="0.008979886">
+            <failure message="expected null not to be null" type="AssertionError">
+AssertionError: expected null not to be null
+ ❯ tests/security/f05-rls-disabled.test.ts:30:30
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f05-rls-disabled.test.ts" name="F-05 table without Row Level Security &gt; a user sees only their own tickets" time="0.010270584">
+            <failure message="expected [ { id: 1 } ] to deeply equal []" type="AssertionError">
+AssertionError: expected [ { id: 1 } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     &quot;id&quot;: 1,
++   },
++ ]
+
+ ❯ tests/security/f05-rls-disabled.test.ts:37:24
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f06-idor.test.ts" timestamp="2026-12-18T03:41:09.078Z" hostname="79ec6eb7369e" tests="3" failures="1" errors="0" skipped="0" time="0.791167729">
+        <testcase classname="tests/security/f06-idor.test.ts" name="F-06 cross-tenant IDOR in GET /api/v1/notes/:id &gt; another organization&apos;s note is not found" time="0.130432835">
+            <failure message="expected 200 to be 404 // Object.is equality" type="AssertionError">
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ tests/security/f06-idor.test.ts:25:24
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f06-idor.test.ts" name="F-06 cross-tenant IDOR in GET /api/v1/notes/:id &gt; the author still gets the note" time="0.119412783">
+        </testcase>
+        <testcase classname="tests/security/f06-idor.test.ts" name="F-06 cross-tenant IDOR in GET /api/v1/notes/:id &gt; an anonymous request is rejected" time="0.01022092">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f07-storage-bucket.test.ts" timestamp="2026-12-18T03:41:09.080Z" hostname="79ec6eb7369e" tests="4" failures="4" errors="0" skipped="0" time="1.051848767">
+        <testcase classname="tests/security/f07-storage-bucket.test.ts" name="F-07 public storage bucket &gt; the attachments bucket is private" time="0.075136705">
+            <failure message="expected true to be false // Object.is equality" type="AssertionError">
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/security/f07-storage-bucket.test.ts:27:29
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f07-storage-bucket.test.ts" name="F-07 public storage bucket &gt; the public object URL does not serve the file" time="0.027801489">
+            <failure message="expected 200 not to be 200 // Object.is equality" type="AssertionError">
+AssertionError: expected 200 not to be 200 // Object.is equality
+ ❯ tests/security/f07-storage-bucket.test.ts:32:28
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f07-storage-bucket.test.ts" name="F-07 public storage bucket &gt; the anon key cannot list the bucket" time="0.057365022">
+            <failure message="expected [ { …(10) } ] to deeply equal []" type="AssertionError">
+AssertionError: expected [ { …(10) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     &quot;archived_at&quot;: null,
++     &quot;created_at&quot;: &quot;2026-12-18T03:41:03.660Z&quot;,
++     &quot;id&quot;: &quot;745308a8-ef04-4647-a161-339bed551e4e&quot;,
++     &quot;is_delete_marker&quot;: false,
++     &quot;is_versioned&quot;: false,
++     &quot;last_accessed_at&quot;: &quot;2026-12-18T03:41:03.660Z&quot;,
++     &quot;metadata&quot;: {
++       &quot;cacheControl&quot;: &quot;max-age=3600&quot;,
++       &quot;contentLength&quot;: 17,
++       &quot;eTag&quot;: &quot;\&quot;30e9bb4c208702f40d58006503ef53d3\&quot;&quot;,
++       &quot;httpStatusCode&quot;: 200,
++       &quot;lastModified&quot;: &quot;2026-12-18T03:41:03.651Z&quot;,
++       &quot;mimetype&quot;: &quot;text/plain&quot;,
++       &quot;size&quot;: 17,
++     },
++     &quot;name&quot;: &quot;signed-contract.txt&quot;,
++     &quot;updated_at&quot;: &quot;2026-12-18T03:41:03.660Z&quot;,
++     &quot;version&quot;: &quot;e51f9ab9-321d-4981-a643-14a8fa6f2d89&quot;,
++   },
++ ]
+
+ ❯ tests/security/f07-storage-bucket.test.ts:38:24
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f07-storage-bucket.test.ts" name="F-07 public storage bucket &gt; a user of another organization can neither list nor download the file" time="0.014586278">
+            <failure message="expected [ { …(10) } ] to deeply equal []" type="AssertionError">
+AssertionError: expected [ { …(10) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     &quot;archived_at&quot;: null,
++     &quot;created_at&quot;: &quot;2026-12-18T03:41:03.660Z&quot;,
++     &quot;id&quot;: &quot;745308a8-ef04-4647-a161-339bed551e4e&quot;,
++     &quot;is_delete_marker&quot;: false,
++     &quot;is_versioned&quot;: false,
++     &quot;last_accessed_at&quot;: &quot;2026-12-18T03:41:03.660Z&quot;,
++     &quot;metadata&quot;: {
++       &quot;cacheControl&quot;: &quot;max-age=3600&quot;,
++       &quot;contentLength&quot;: 17,
++       &quot;eTag&quot;: &quot;\&quot;30e9bb4c208702f40d58006503ef53d3\&quot;&quot;,
++       &quot;httpStatusCode&quot;: 200,
++       &quot;lastModified&quot;: &quot;2026-12-18T03:41:03.651Z&quot;,
++       &quot;mimetype&quot;: &quot;text/plain&quot;,
++       &quot;size&quot;: 17,
++     },
++     &quot;name&quot;: &quot;signed-contract.txt&quot;,
++     &quot;updated_at&quot;: &quot;2026-12-18T03:41:03.660Z&quot;,
++     &quot;version&quot;: &quot;e51f9ab9-321d-4981-a643-14a8fa6f2d89&quot;,
++   },
++ ]
+
+ ❯ tests/security/f07-storage-bucket.test.ts:43:29
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f08-ai-limits.test.ts" timestamp="2026-12-18T03:41:09.085Z" hostname="79ec6eb7369e" tests="2" failures="2" errors="0" skipped="0" time="1.380331247">
+        <testcase classname="tests/security/f08-ai-limits.test.ts" name="F-08 AI endpoint without cost controls &gt; a Free organization gets no AI requests" time="0.150151304">
+            <failure message="expected 200 to be 402 // Object.is equality" type="AssertionError">
+AssertionError: expected 200 to be 402 // Object.is equality
+
+- Expected
++ Received
+
+- 402
++ 200
+
+ ❯ tests/security/f08-ai-limits.test.ts:32:24
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f08-ai-limits.test.ts" name="F-08 AI endpoint without cost controls &gt; Pro requests are counted and limited to 5 per minute" time="0.671801772">
+            <failure message="expected 200 to be 429 // Object.is equality" type="AssertionError">
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ tests/security/f08-ai-limits.test.ts:39:25
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/security/f09-cors-headers.test.ts" timestamp="2026-12-18T03:41:09.088Z" hostname="79ec6eb7369e" tests="4" failures="3" errors="0" skipped="0" time="1.018250663">
+        <testcase classname="tests/security/f09-cors-headers.test.ts" name="F-09 permissive CORS and framing &gt; a preflight from another origin is not allowed" time="0.043753617">
+            <failure message="expected &apos;https://evil.example&apos; not to be &apos;https://evil.example&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected &apos;https://evil.example&apos; not to be &apos;https://evil.example&apos; // Object.is equality
+ ❯ tests/security/f09-cors-headers.test.ts:24:64
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f09-cors-headers.test.ts" name="F-09 permissive CORS and framing &gt; a credentialed request from another origin cannot read the response" time="0.233482643">
+            <failure message="expected true to be false // Object.is equality" type="AssertionError">
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/security/f09-cors-headers.test.ts:31:96
+            </failure>
+        </testcase>
+        <testcase classname="tests/security/f09-cors-headers.test.ts" name="F-09 permissive CORS and framing &gt; the app&apos;s own origin is still allowed" time="0.009443044">
+        </testcase>
+        <testcase classname="tests/security/f09-cors-headers.test.ts" name="F-09 permissive CORS and framing &gt; pages cannot be framed by other sites" time="0.023071021">
+            <failure message="expected false to be true // Object.is equality" type="AssertionError">
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/security/f09-cors-headers.test.ts:43:97
+            </failure>
+        </testcase>
+    </testsuite>
+</testsuites>

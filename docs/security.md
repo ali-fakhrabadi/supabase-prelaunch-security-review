@@ -1,5 +1,8 @@
 # Security design and known gaps
 
+> The starter's security design. The pre-launch review of this copy, its nine findings and their
+> fixes are in [review/report.md](review/report.md).
+
 This starter is meant to be reviewed. This page lists what each control is, where it lives and
 which test covers it, followed by the gaps a production deployment still has to close.
 
@@ -30,8 +33,10 @@ which test covers it, followed by the gaps a production deployment still has to 
 
 ## Gaps to close before production
 
-- **Content-Security-Policy:** not set. Next.js inline scripts need a nonce-based CSP (set in
-  `src/proxy.ts`).
+- **Content-Security-Policy:** `frame-ancestors`, `base-uri` and `object-src` are set since the
+  pre-launch review (F-09); `script-src` is not (accepted risk A-1 in
+  [the report](review/report.md#accepted-risks)). Next.js inline scripts need a nonce-based CSP
+  set in `src/proxy.ts`.
 - **Rate limiting of sign-in and sign-up:** relies on GoTrue's built-in limits, which see the
   app's IP for every user because auth calls are made server-side. Forward the client IP
   (`GOTRUE_RATE_LIMIT_HEADER`) or rate-limit at the reverse proxy.

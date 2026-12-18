@@ -1,0 +1,98 @@
+{
+  "tool": "prelaunch-check",
+  "version": "1.0.0",
+  "target": {
+    "database": true,
+    "supabase_url": "http://gateway:8000",
+    "app_url": "http://web:3000",
+    "repo": "/work",
+    "active": true
+  },
+  "seconds": 3.25,
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0
+  },
+  "findings": [],
+  "accepted": [
+    {
+      "check": "anon.table_readable",
+      "target": "public.plans",
+      "evidence": [
+        "GET /rest/v1/plans with the anon key: HTTP 206, 2 rows visible; columns: ai_requests_per_minute, ai_requests_per_user_month, id, name, sort_order (values not recorded)"
+      ],
+      "accepted_reason": "Same table: the live probe confirms the intended public read of the price list.",
+      "title": "Rows readable with the public anon key",
+      "area": "anon-probe",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Revoke SELECT from anon and fix the table's RLS policies."
+    },
+    {
+      "check": "rls.permissive_policy",
+      "target": "public.plans",
+      "evidence": [
+        "policy \"plans are public\" for SELECT to anon, authenticated: using (true); reachable by anon, authenticated"
+      ],
+      "accepted_reason": "The price list is public by design: two rows of plan names and limits, no customer data, and anon can only read it.",
+      "title": "RLS policy that allows every row (`using (true)`)",
+      "area": "database",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Replace `true` with a condition on `auth.uid()` or membership, and grant the table only to the roles that need it."
+    }
+  ],
+  "sections": [
+    {
+      "name": "database",
+      "status": "ran",
+      "seconds": 0.47,
+      "detail": "11 tables, 22 policies, 11 functions, 1 buckets"
+    },
+    {
+      "name": "anon-probe",
+      "status": "ran",
+      "seconds": 0.05,
+      "detail": "11 tables, 1 buckets, 0 functions called"
+    },
+    {
+      "name": "active",
+      "status": "ran",
+      "seconds": 1.22,
+      "detail": "profile noteflow"
+    },
+    {
+      "name": "secrets-repo",
+      "status": "ran",
+      "seconds": 0.07,
+      "detail": "124 files"
+    },
+    {
+      "name": "secrets-bundle",
+      "status": "ran",
+      "seconds": 1.35,
+      "detail": "7 pages (signed in), 10 scripts"
+    },
+    {
+      "name": "webhook",
+      "status": "ran",
+      "seconds": 0.06,
+      "detail": "POST /api/stripe/webhook"
+    },
+    {
+      "name": "headers",
+      "status": "ran",
+      "seconds": 0.04,
+      "detail": "1 API paths, 3 pages"
+    }
+  ],
+  "notes": [
+    "active: AI endpoint statuses for a Free-plan organization: [402, 402, 402, 402, 402, 402]",
+    "active: created user 0de591f6-a5fd-4e71-abe6-8c5317904c3f, user 33026a7b-2c3d-44f7-927f-1fe60828d699, organization 240f1ef2-522e-465c-bbd9-c4b841226abb, note 40ad3dd5-fd29-4733-90f4-892a420de7bd (delete them after the review)",
+    "webhook: same signed event delivered twice: HTTP 200 '{\"received\":true,\"outcome\":\"ignored_event_type\"}' then HTTP 200 '{\"received\":true,\"outcome\":\"duplicate\"}'"
+  ]
+}

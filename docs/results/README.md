@@ -1,5 +1,8 @@
 # Measured results
 
+> These are the measurements of the original starter, kept with its [README](../app.md). The
+> review of this copy has its own: [docs/review/report.md](../review/report.md#verification).
+
 All numbers were measured on 2026-12-17. Nothing on this page is an estimate.
 
 ## Environment

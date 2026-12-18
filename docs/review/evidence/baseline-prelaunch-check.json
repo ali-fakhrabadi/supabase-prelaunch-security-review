@@ -1,0 +1,367 @@
+{
+  "tool": "prelaunch-check",
+  "version": "1.0.0",
+  "target": {
+    "database": true,
+    "supabase_url": "http://gateway:8000",
+    "app_url": "http://web:3000",
+    "repo": "/work",
+    "active": true
+  },
+  "seconds": 3.5,
+  "counts": {
+    "critical": 2,
+    "high": 11,
+    "medium": 5,
+    "low": 2
+  },
+  "findings": [
+    {
+      "check": "secrets.service_role_in_bundle",
+      "target": "client JavaScript",
+      "evidence": [
+        "/_next/static/chunks/2_d_h52pm7r68.js: JWT with role=service_role (sha256:cc25e8d6d424), served without authentication"
+      ],
+      "accepted_reason": null,
+      "title": "Supabase service-role key in the JavaScript sent to browsers",
+      "area": "secrets",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "score": 10.0,
+      "severity": "critical",
+      "fix": "Remove the key from client code, rotate the JWT secret (it signs both keys) and move the privileged operation to a server route that checks the caller."
+    },
+    {
+      "check": "rls.disabled",
+      "target": "public.support_tickets",
+      "evidence": [
+        "relrowsecurity = false; table privileges anon: SELECT/INSERT/UPDATE/DELETE, authenticated: SELECT/INSERT/UPDATE/DELETE"
+      ],
+      "accepted_reason": null,
+      "title": "Table exposed through the API without Row Level Security",
+      "area": "database",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:L",
+      "score": 9.4,
+      "severity": "critical",
+      "fix": "`alter table ... enable row level security`, revoke what anon does not need, then add per-command policies scoped to `auth.uid()` or organization membership."
+    },
+    {
+      "check": "rpc.definer_without_auth",
+      "target": "public.set_member_role(p_org uuid, p_user uuid, p_role org_role)",
+      "evidence": [
+        "SECURITY DEFINER, EXECUTE held by anon and authenticated; the body never calls auth.uid(), auth.jwt() or an authorization helper"
+      ],
+      "accepted_reason": null,
+      "title": "SECURITY DEFINER function callable through the API without an authorization check",
+      "area": "database",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H",
+      "score": 8.8,
+      "severity": "high",
+      "fix": "Check the caller inside the function (`auth.uid()`, membership and role), revoke EXECUTE from public and anon, set `search_path = ''`, or make it SECURITY INVOKER."
+    },
+    {
+      "check": "anon.storage_listable",
+      "target": "bucket attachments",
+      "evidence": [
+        "POST /storage/v1/object/list/attachments with the anon key listed 1 object in 1 folder"
+      ],
+      "accepted_reason": null,
+      "title": "Storage objects listable with the public anon key",
+      "area": "anon-probe",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Remove storage.objects policies that apply to anon."
+    },
+    {
+      "check": "anon.storage_public_download",
+      "target": "bucket attachments",
+      "evidence": [
+        "GET /storage/v1/object/public/attachments/<listed path> without any key: HTTP 200, 17 bytes, text/plain (content not recorded)"
+      ],
+      "accepted_reason": null,
+      "title": "Storage object downloaded through its public URL without any key",
+      "area": "anon-probe",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Make the bucket private; hand out short-lived signed URLs after an authorization check."
+    },
+    {
+      "check": "anon.table_readable",
+      "target": "public.plans",
+      "evidence": [
+        "GET /rest/v1/plans with the anon key: HTTP 206, 2 rows visible; columns: ai_requests_per_minute, ai_requests_per_user_month, id, name, sort_order (values not recorded)"
+      ],
+      "accepted_reason": null,
+      "title": "Rows readable with the public anon key",
+      "area": "anon-probe",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Revoke SELECT from anon and fix the table's RLS policies."
+    },
+    {
+      "check": "anon.table_readable",
+      "target": "public.profiles",
+      "evidence": [
+        "GET /rest/v1/profiles with the anon key: HTTP 206, 30 rows visible; columns: avatar_url, email, full_name, updated_at, user_id (values not recorded)"
+      ],
+      "accepted_reason": null,
+      "title": "Rows readable with the public anon key",
+      "area": "anon-probe",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Revoke SELECT from anon and fix the table's RLS policies."
+    },
+    {
+      "check": "anon.table_readable",
+      "target": "public.support_tickets",
+      "evidence": [
+        "GET /rest/v1/support_tickets with the anon key: HTTP 206, 2 rows visible; columns: created_at, email, id, message, status, subject, user_id (values not recorded)"
+      ],
+      "accepted_reason": null,
+      "title": "Rows readable with the public anon key",
+      "area": "anon-probe",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Revoke SELECT from anon and fix the table's RLS policies."
+    },
+    {
+      "check": "rls.permissive_policy",
+      "target": "public.profiles",
+      "evidence": [
+        "policy \"Public profiles are viewable by everyone.\" for SELECT to public: using (true); reachable by anon, authenticated"
+      ],
+      "accepted_reason": null,
+      "title": "RLS policy that allows every row (`using (true)`)",
+      "area": "database",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Replace `true` with a condition on `auth.uid()` or membership, and grant the table only to the roles that need it."
+    },
+    {
+      "check": "secrets.public_env_secret",
+      "target": "NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY",
+      "evidence": [
+        "used in Dockerfile:16, Dockerfile:19, compose.yaml:188, src/lib/supabase/browser.ts:11"
+      ],
+      "accepted_reason": null,
+      "title": "Secret-looking variable with the NEXT_PUBLIC_ prefix (inlined into client bundles)",
+      "area": "secrets",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Only non-secret values may use NEXT_PUBLIC_; read secrets in server code only."
+    },
+    {
+      "check": "storage.anon_policy",
+      "target": "storage.objects: Attachments are listable",
+      "evidence": [
+        "for SELECT to public: ((bucket_id = 'attachments'::text)); no condition on the caller"
+      ],
+      "accepted_reason": null,
+      "title": "storage.objects policy that applies to anonymous callers",
+      "area": "storage",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Scope storage policies `to authenticated` and to the caller's own folder or organization."
+    },
+    {
+      "check": "webhook.unsigned_accepted",
+      "target": "POST /api/stripe/webhook",
+      "evidence": [
+        "no Stripe-Signature header: HTTP 200 '{\"received\":true,\"outcome\":\"ignored_event_type\"}'",
+        "signature made with a random secret: HTTP 200 '{\"received\":true,\"outcome\":\"ignored_event_type\"}'"
+      ],
+      "accepted_reason": null,
+      "title": "Stripe webhook accepts events without a valid signature",
+      "area": "webhook",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Verify `Stripe-Signature` over the raw body with `stripe.webhooks.constructEvent()` and the endpoint secret; reject anything else with 400."
+    },
+    {
+      "check": "ai.unmetered",
+      "target": "POST /api/v1/notes/{id}/summarize",
+      "evidence": [
+        "6 back-to-back calls from a Free-plan organization: statuses [200, 200, 200, 200, 200, 200] (6 model calls billed)"
+      ],
+      "accepted_reason": null,
+      "title": "AI endpoint with no plan gate, quota or rate limit",
+      "area": "app",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:H",
+      "score": 7.1,
+      "severity": "high",
+      "fix": "Reserve a credit before every model call (plan gate, monthly quota, per-minute limit) and release it when the call fails."
+    },
+    {
+      "check": "anon.rpc_executes",
+      "target": "public.set_member_role(p_org uuid, p_user uuid, p_role org_role)",
+      "evidence": [
+        "POST /rest/v1/rpc/set_member_role as anon with nil-UUID dummy arguments: HTTP 409, Postgres error 23503 (the body ran; nothing matched the dummy ids)"
+      ],
+      "accepted_reason": null,
+      "title": "Function body runs for the anon role",
+      "area": "anon-probe",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "score": 6.5,
+      "severity": "medium",
+      "fix": "`revoke execute on function ... from public, anon`; grant it to authenticated only if needed."
+    },
+    {
+      "check": "cors.reflected_origin_credentials",
+      "target": "API routes",
+      "evidence": [
+        "OPTIONS /api/v1/notes/00000000-0000-0000-0000-000000000000 with Origin https://evil.example: Access-Control-Allow-Origin https://evil.example, Access-Control-Allow-Credentials true",
+        "GET /api/v1/notes/00000000-0000-0000-0000-000000000000 with Origin https://evil.example: Access-Control-Allow-Origin https://evil.example, Access-Control-Allow-Credentials true"
+      ],
+      "accepted_reason": null,
+      "title": "CORS echoes any Origin and allows credentials",
+      "area": "headers",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:N/A:N",
+      "score": 6.5,
+      "severity": "medium",
+      "fix": "Allow an explicit list of origins; never combine a reflected or `*` origin with `Access-Control-Allow-Credentials: true`."
+    },
+    {
+      "check": "idor.cross_tenant_read",
+      "target": "GET /api/v1/notes/{id}",
+      "evidence": [
+        "a user with no membership in the note's organization got HTTP 200 and the note body (marker c0e111d1b011)"
+      ],
+      "accepted_reason": null,
+      "title": "Cross-tenant read (IDOR): a user reads another organization's record by id",
+      "area": "app",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+      "score": 6.5,
+      "severity": "medium",
+      "fix": "Query as the caller (RLS) or check membership of the record's organization before returning it; never use the service role for user-facing reads."
+    },
+    {
+      "check": "storage.public_bucket",
+      "target": "bucket attachments",
+      "evidence": [
+        "storage.buckets.public = true"
+      ],
+      "accepted_reason": null,
+      "title": "Public storage bucket: every object is downloadable by URL without a session",
+      "area": "storage",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 5.9,
+      "severity": "medium",
+      "fix": "Make the bucket private and serve files through signed URLs or an authorized route."
+    },
+    {
+      "check": "headers.framing_allowed",
+      "target": "pages",
+      "evidence": [
+        "no X-Frame-Options and no CSP frame-ancestors on /, /login, /signup"
+      ],
+      "accepted_reason": null,
+      "title": "Pages can be framed by any site (clickjacking)",
+      "area": "headers",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N",
+      "score": 4.3,
+      "severity": "medium",
+      "fix": "Send `Content-Security-Policy: frame-ancestors 'none'` (and `X-Frame-Options: DENY`)."
+    },
+    {
+      "check": "webhook.replay_accepted",
+      "target": "POST /api/stripe/webhook",
+      "evidence": [
+        "correctly signed event with a timestamp 600 s old: HTTP 200 '{\"received\":true,\"outcome\":\"ignored_event_type\"}'"
+      ],
+      "accepted_reason": null,
+      "title": "Stripe webhook accepts a signed event older than the replay tolerance",
+      "area": "webhook",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "score": 3.7,
+      "severity": "low",
+      "fix": "Keep the timestamp tolerance (300 s) and record processed event ids."
+    },
+    {
+      "check": "rpc.mutable_search_path",
+      "target": "public.set_member_role(p_org uuid, p_user uuid, p_role org_role)",
+      "evidence": [
+        "proconfig has no search_path setting"
+      ],
+      "accepted_reason": null,
+      "title": "SECURITY DEFINER function without a fixed search_path",
+      "area": "database",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:L/I:L/A:N",
+      "score": 3.3,
+      "severity": "low",
+      "fix": "Add `set search_path = ''` and schema-qualify every object in the body."
+    }
+  ],
+  "accepted": [
+    {
+      "check": "rls.permissive_policy",
+      "target": "public.plans",
+      "evidence": [
+        "policy \"plans are public\" for SELECT to anon, authenticated: using (true); reachable by anon, authenticated"
+      ],
+      "accepted_reason": "The price list is public by design: two rows of plan names and limits, no customer data, and anon can only read it.",
+      "title": "RLS policy that allows every row (`using (true)`)",
+      "area": "database",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "severity": "high",
+      "fix": "Replace `true` with a condition on `auth.uid()` or membership, and grant the table only to the roles that need it."
+    }
+  ],
+  "sections": [
+    {
+      "name": "database",
+      "status": "ran",
+      "seconds": 0.5,
+      "detail": "11 tables, 19 policies, 11 functions, 1 buckets"
+    },
+    {
+      "name": "anon-probe",
+      "status": "ran",
+      "seconds": 0.35,
+      "detail": "11 tables, 1 buckets, 1 functions called"
+    },
+    {
+      "name": "active",
+      "status": "ran",
+      "seconds": 1.11,
+      "detail": "profile noteflow"
+    },
+    {
+      "name": "secrets-repo",
+      "status": "ran",
+      "seconds": 0.06,
+      "detail": "119 files"
+    },
+    {
+      "name": "secrets-bundle",
+      "status": "ran",
+      "seconds": 1.37,
+      "detail": "7 pages (signed in), 10 scripts"
+    },
+    {
+      "name": "webhook",
+      "status": "ran",
+      "seconds": 0.08,
+      "detail": "POST /api/stripe/webhook"
+    },
+    {
+      "name": "headers",
+      "status": "ran",
+      "seconds": 0.04,
+      "detail": "1 API paths, 3 pages"
+    }
+  ],
+  "notes": [
+    "active: AI endpoint statuses for a Free-plan organization: [200, 200, 200, 200, 200, 200]",
+    "active: created user 7625ce39-b507-4de6-b93c-095e2e48f1cd, user f2224fc9-213b-4e79-be87-5fedf3931e16, organization e13b8f94-eeaa-43b8-a53f-818e2e1410f1, note 18cf7b48-076b-4668-a676-6efcea68c75f (delete them after the review)",
+    "webhook: same signed event delivered twice: HTTP 200 '{\"received\":true,\"outcome\":\"ignored_event_type\"}' then HTTP 200 '{\"received\":true,\"outcome\":\"duplicate\"}'"
+  ]
+}
