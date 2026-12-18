@@ -344,7 +344,7 @@ never allows credentials (the API authenticates with a Bearer token). `next.conf
 | `prelaunch-check`, after the fix | 0 findings, 2 accepted, in 3.3 s | [`evidence/fixed-prelaunch-check.md`](evidence/fixed-prelaunch-check.md) |
 | `prelaunch-check` run time, 5 runs each | baseline 3.1 to 3.5 s, fixed 3.0 to 3.4 s (self-timed); 4.4 to 5.0 s including container start | lab VM, see [checker README](../../checker/README.md#run-time) |
 | CI on the vulnerable baseline | security tests and checker red, other jobs green | [run 50219444438](https://github.com/ali-fakhrabadi/supabase-prelaunch-security-review/actions/runs/50219444438) |
-| CI on the fix | all jobs green, including a job that rebuilds the baseline tag and requires the checker to find exactly the 19 seeded results | [pull request](../../../../pulls?q=is%3Apr+fix%2Fprelaunch-review) |
+| CI on the fix | all jobs green, including a job that rebuilds the baseline tag and requires the checker to find exactly the 19 seeded results | [pull request 3](https://github.com/ali-fakhrabadi/supabase-prelaunch-security-review/pull/3) |
 
 The fix migration was applied on top of the running vulnerable database, the way it would reach a
 deployed app, not on a fresh one.
