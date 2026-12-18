@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import type Stripe from "stripe";
 
 import { serverEnv } from "@/lib/env";
+import { stripeClient } from "@/lib/stripe/client";
 import { supabaseWebhookStore } from "@/lib/stripe/store";
-import { handleStripeEvent } from "@/lib/stripe/webhook";
+import { handleStripeEvent, verifyStripeEvent, WebhookSignatureError } from "@/lib/stripe/webhook";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -17,18 +17,22 @@ export async function POST(request: Request) {
   if (length > MAX_BODY_BYTES) {
     return NextResponse.json({ error: "payload too large" }, { status: 413 });
   }
+  // The signature covers the exact bytes Stripe sent, so read the raw body before any parsing.
   const rawBody = await request.text();
   if (rawBody.length > MAX_BODY_BYTES) {
     return NextResponse.json({ error: "payload too large" }, { status: 413 });
   }
 
-  // [seeded flaw F-02] constructEvent() kept failing behind the preview deployment's proxy
-  // ("No signatures found matching the expected signature"), so the event is parsed directly.
-  let event: Stripe.Event;
+  // Only events signed with the endpoint secret within the last 5 minutes are processed. If the
+  // check fails behind a proxy, the proxy is changing the body: fix the proxy, never the check.
+  let event;
   try {
-    event = JSON.parse(rawBody) as Stripe.Event;
-  } catch {
-    return NextResponse.json({ error: "invalid payload" }, { status: 400 });
+    event = verifyStripeEvent(stripeClient(), rawBody, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET);
+  } catch (err) {
+    if (err instanceof WebhookSignatureError) {
+      return NextResponse.json({ error: "invalid signature" }, { status: 400 });
+    }
+    throw err;
   }
 
   try {

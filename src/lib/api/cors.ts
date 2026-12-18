@@ -1,21 +1,31 @@
 import { NextResponse } from "next/server";
 
+import { serverEnv } from "@/lib/env";
+
 /**
- * CORS for the JSON API.
- *
- * [seeded flaw F-09] The mobile app's web build and every preview deployment run on a different
- * origin, so the API echoes whatever Origin it receives and allows credentials. Any website a
- * signed-in user visits can then read the API with that user's session cookie.
+ * Origins allowed to call the JSON API from a browser: the app itself plus CORS_ALLOWED_ORIGINS
+ * (comma-separated, e.g. the mobile app's web build). The API authenticates with a Bearer token,
+ * so credentials (cookies) are never allowed cross-origin.
  */
+export function allowedOrigins(): Set<string> {
+  const env = serverEnv();
+  const extra = (process.env.CORS_ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  return new Set([new URL(env.SITE_URL).origin, ...extra]);
+}
+
 export function corsHeaders(request: Request): Record<string, string> {
-  const origin = request.headers.get("origin") ?? "*";
-  return {
-    "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Credentials": "true",
-    "Access-Control-Allow-Headers": "authorization, content-type",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    Vary: "Origin",
-  };
+  const origin = request.headers.get("origin");
+  const headers: Record<string, string> = { Vary: "Origin" };
+  if (origin && allowedOrigins().has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Headers"] = "authorization, content-type";
+    headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+    headers["Access-Control-Max-Age"] = "600";
+  }
+  return headers;
 }
 
 export function preflight(request: Request) {

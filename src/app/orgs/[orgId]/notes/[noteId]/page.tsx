@@ -7,7 +7,7 @@ import { AttachmentUploader } from "@/components/attachment-uploader";
 import { Button, Card } from "@/components/ui";
 import { requireMembership } from "@/lib/auth";
 import { noteSummarySchema } from "@/lib/ai/summarize";
-import { ATTACHMENTS_BUCKET, publicAttachmentUrl } from "@/lib/supabase/browser";
+import { ATTACHMENTS_BUCKET } from "@/lib/api/attachments";
 
 export const metadata = { title: "Note" };
 
@@ -42,13 +42,13 @@ export default async function NotePage({ params }: { params: Promise<{ orgId: st
         <ul className="mb-3 list-disc pl-5 text-sm" data-testid="attachments">
           {(files ?? []).map((f) => (
             <li key={f.name}>
-              <a href={publicAttachmentUrl(`${orgId}/${noteId}/${f.name}`)} className="text-brand-700 underline">
+              <a href={`/api/v1/notes/${noteId}/attachments/${encodeURIComponent(f.name)}`} className="text-brand-700 underline">
                 {f.name}
               </a>
             </li>
           ))}
         </ul>
-        <AttachmentUploader orgId={orgId} noteId={noteId} />
+        <AttachmentUploader noteId={noteId} />
       </Card>
       <Card>
         <h2 className="text-lg font-semibold">AI summary</h2>

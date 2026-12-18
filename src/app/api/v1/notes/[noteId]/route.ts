@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { apiCaller } from "@/lib/api/request-auth";
 import { json, preflight } from "@/lib/api/cors";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,10 +15,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ note
   const caller = await apiCaller(request);
   if (!caller) return json(request, { error: "unauthorized" }, 401);
 
-  // [seeded flaw F-06] The RLS-scoped query was slow on the mobile app's first load, so the
-  // note is read with the service-role client. The caller is signed in, but nothing checks that
-  // they belong to the note's organization.
-  const { data: note } = await createSupabaseAdminClient()
+  // Read as the caller: Row Level Security returns the note only to members of its organization,
+  // and a note of another organization looks exactly like one that does not exist.
+  const { data: note } = await caller.supabase
     .from("notes")
     .select("id, org_id, author_id, title, body, summary, created_at, updated_at")
     .eq("id", noteId)

@@ -5,7 +5,7 @@
   "pages": ["/", "/login", "/signup"],
   "api_probe_paths": ["/api/v1/notes/00000000-0000-0000-0000-000000000000"],
   "webhook_path": "/api/stripe/webhook",
-  "repo_exclude": ["docs/", "checker/tests/", "README.md", "CHANGELOG.md", "package-lock.json"],
+  "repo_exclude": ["docs/", "checker/tests/", "tests/unit/public-env-guard.test.ts", "review/expected-baseline-findings.json", "README.md", "CHANGELOG.md", "package-lock.json"],
   "accepted": [
     {
       "check": "rls.permissive_policy",

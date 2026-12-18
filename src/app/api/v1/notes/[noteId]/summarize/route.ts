@@ -5,12 +5,19 @@ import { buildSummaryMessages, parseSummary, SummaryFormatError } from "@/lib/ai
 import { apiCaller } from "@/lib/api/request-auth";
 import { json, preflight } from "@/lib/api/cors";
 import { serverEnv } from "@/lib/env";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const OPTIONS = preflight;
+
+// Errors raised by public.reserve_ai_request(), mapped to HTTP.
+const RESERVE_ERRORS: Record<string, { status: number; error: string }> = {
+  plan_required: { status: 402, error: "AI summaries need the Pro plan" },
+  monthly_limit_reached: { status: 429, error: "monthly AI limit reached" },
+  rate_limited: { status: 429, error: "too many AI requests, try again in a minute" },
+  forbidden: { status: 404, error: "not found" },
+};
 
 /** POST /api/v1/notes/:noteId/summarize - AI summary for the mobile app. */
 export async function POST(request: Request, { params }: { params: Promise<{ noteId: string }> }) {
@@ -23,8 +30,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ not
   if (!note) return json(request, { error: "not found" }, 404);
   if (!note.body.trim()) return json(request, { error: "the note is empty" }, 422);
 
-  // [seeded flaw F-08] Ported from the web action without the credit reservation: no plan
-  // check, no monthly quota and no per-minute limit. Every call is a paid model request.
+  // Same path as the web action: reserve a credit first (plan gate, monthly per-user quota and
+  // per-minute limit, enforced in Postgres under a lock), then call the model.
+  const { data: reservation, error: reserveError } = await caller.supabase
+    .rpc("reserve_ai_request", { p_org: note.org_id, p_feature: "note_summary" })
+    .single<{ usage_id: number; used: number; monthly_limit: number }>();
+  if (reserveError || !reservation) {
+    const mapped = RESERVE_ERRORS[reserveError?.message ?? ""] ?? { status: 503, error: "AI requests are unavailable" };
+    return json(request, { error: mapped.error }, mapped.status);
+  }
+
   const env = serverEnv();
   try {
     const result = await chatCompletion(
@@ -40,11 +55,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ not
       { maxTokens: 500, temperature: 0.2 },
     );
     const summary = parseSummary(result.content);
-    await createSupabaseAdminClient().from("notes").update({ summary, summarized_at: new Date().toISOString() }).eq("id", note.id);
-    return json(request, { summary });
+    const { error } = await caller.supabase.rpc("complete_ai_request", {
+      p_usage_id: reservation.usage_id,
+      p_note_id: note.id,
+      p_succeeded: true,
+      p_summary: summary,
+      p_prompt_tokens: result.promptTokens,
+      p_completion_tokens: result.completionTokens,
+      p_latency_ms: result.latencyMs,
+    });
+    if (error) throw new Error(error.message);
+    return json(request, { summary, used: reservation.used, monthly_limit: reservation.monthly_limit });
   } catch (err) {
+    // A failed call gives the credit back.
+    await caller.supabase.rpc("complete_ai_request", { p_usage_id: reservation.usage_id, p_note_id: note.id, p_succeeded: false });
     if (err instanceof AiProviderError || err instanceof SummaryFormatError) {
-      return json(request, { error: "the AI service could not summarize this note" }, 502);
+      return json(request, { error: "the AI service could not summarize this note; no credit was used" }, 502);
     }
     throw err;
   }

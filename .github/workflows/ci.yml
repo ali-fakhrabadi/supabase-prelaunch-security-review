@@ -141,3 +141,52 @@ jobs:
           docker run --rm -v "$PWD:/repo" \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
             "$GITLEAKS_IMAGE" git /repo --redact --no-banner --exit-code 1
+
+  baseline:
+    name: prelaunch-check still finds every seeded issue in the vulnerable baseline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Extract the vulnerable-baseline tag next to this commit
+        run: |
+          mkdir ../baseline
+          git archive vulnerable-baseline | tar -x -C ../baseline
+      - name: Start the baseline stack
+        working-directory: ../baseline
+        run: |
+          node scripts/gen-env.mjs --out .env
+          echo "COMPOSE_PROJECT_NAME=prelaunch-baseline" >> .env
+          docker compose --profile mock up -d --build
+          for i in $(seq 1 60); do
+            state=$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q web)")
+            [ "$state" = healthy ] && break
+            sleep 5
+          done
+          [ "$state" = healthy ]
+      - name: Run this commit's prelaunch-check against it and require exactly the expected findings
+        run: |
+          docker build -t prelaunch-check:ci checker
+          set -a; . ../baseline/.env; set +a
+          mkdir -p review-output && chmod 777 review-output
+          docker run --rm --network prelaunch-baseline_backend \
+            -v "$PWD/../baseline:/work:ro" -v "$PWD/review:/review:ro" -v "$PWD/review-output:/out" \
+            -e DATABASE_URL="postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres" \
+            -e SUPABASE_URL=http://gateway:8000 -e SUPABASE_ANON_KEY -e APP_URL=http://web:3000 -e STRIPE_WEBHOOK_SECRET \
+            prelaunch-check:ci scan --config /review/prelaunch-check.json --repo /work --active \
+              --expect /review/expected-baseline-findings.json --json /out/baseline.json --markdown /out/baseline.md
+      - name: Logs on failure
+        if: failure()
+        working-directory: ../baseline
+        run: docker compose --profile mock logs --no-color --tail 100
+      - name: Upload the baseline report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: baseline-report
+          path: review-output/
+          retention-days: 14
+          if-no-files-found: ignore
