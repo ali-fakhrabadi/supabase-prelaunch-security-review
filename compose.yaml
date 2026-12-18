@@ -7,7 +7,7 @@
 #   docker compose --profile mock up -d --build
 #
 # Profiles: `mock` adds stripe-mock and the fake LLM (CI, offline demos); `tools` adds a Node
-# toolbox for tests; `e2e` adds the Playwright runner.
+# toolbox for tests; `e2e` adds the Playwright runner; `review` adds prelaunch-check.
 
 name: ${COMPOSE_PROJECT_NAME:-aisaas}
 
@@ -262,6 +262,24 @@ services:
     volumes:
       - .:/work
     networks: [backend, edge]
+
+  # prelaunch-check (checker/): the review tool, run against this stack from inside the network.
+  checker:
+    build: ./checker
+    image: prelaunch-check:local
+    profiles: [review]
+    user: "${DEV_UID:-1000}:${DEV_GID:-1000}"
+    working_dir: /work
+    environment:
+      HOME: /tmp
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      SUPABASE_URL: http://gateway:8000
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      APP_URL: http://web:3000
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+    volumes:
+      - .:/work
+    networks: [backend]
 
   e2e:
     image: mcr.microsoft.com/playwright:v1.66.0-noble

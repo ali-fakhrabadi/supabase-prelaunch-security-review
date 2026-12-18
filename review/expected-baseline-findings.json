@@ -1,0 +1,78 @@
+[
+  [
+    "ai.unmetered",
+    "POST /api/v1/notes/{id}/summarize"
+  ],
+  [
+    "anon.rpc_executes",
+    "public.set_member_role(p_org uuid, p_user uuid, p_role org_role)"
+  ],
+  [
+    "anon.storage_listable",
+    "bucket attachments"
+  ],
+  [
+    "anon.storage_public_download",
+    "bucket attachments"
+  ],
+  [
+    "anon.table_readable",
+    "public.profiles"
+  ],
+  [
+    "anon.table_readable",
+    "public.support_tickets"
+  ],
+  [
+    "cors.reflected_origin_credentials",
+    "API routes"
+  ],
+  [
+    "headers.framing_allowed",
+    "pages"
+  ],
+  [
+    "idor.cross_tenant_read",
+    "GET /api/v1/notes/{id}"
+  ],
+  [
+    "rls.disabled",
+    "public.support_tickets"
+  ],
+  [
+    "rls.permissive_policy",
+    "public.profiles"
+  ],
+  [
+    "rpc.definer_without_auth",
+    "public.set_member_role(p_org uuid, p_user uuid, p_role org_role)"
+  ],
+  [
+    "rpc.mutable_search_path",
+    "public.set_member_role(p_org uuid, p_user uuid, p_role org_role)"
+  ],
+  [
+    "secrets.public_env_secret",
+    "NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY"
+  ],
+  [
+    "secrets.service_role_in_bundle",
+    "client JavaScript"
+  ],
+  [
+    "storage.anon_policy",
+    "storage.objects: Attachments are listable"
+  ],
+  [
+    "storage.public_bucket",
+    "bucket attachments"
+  ],
+  [
+    "webhook.replay_accepted",
+    "POST /api/stripe/webhook"
+  ],
+  [
+    "webhook.unsigned_accepted",
+    "POST /api/stripe/webhook"
+  ]
+]

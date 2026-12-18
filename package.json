@@ -16,6 +16,7 @@
     "test": "vitest run --project unit --project integration",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
+    "test:security": "vitest run --project security",
     "test:coverage": "vitest run --project unit --project integration --coverage",
     "e2e": "playwright test",
     "gen-env": "node scripts/gen-env.mjs",

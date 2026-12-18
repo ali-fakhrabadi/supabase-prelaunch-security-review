@@ -1,0 +1,22 @@
+{
+  "$comment": "prelaunch-check configuration for NoteFlow AI (this repository). See checker/README.md.",
+  "exposed_schemas": ["public"],
+  "auth_helpers": ["private.is_member", "private.has_role"],
+  "pages": ["/", "/login", "/signup"],
+  "api_probe_paths": ["/api/v1/notes/00000000-0000-0000-0000-000000000000"],
+  "webhook_path": "/api/stripe/webhook",
+  "repo_exclude": ["docs/", "checker/tests/", "README.md", "CHANGELOG.md", "package-lock.json"],
+  "accepted": [
+    {
+      "check": "rls.permissive_policy",
+      "target": "public.plans",
+      "reason": "The price list is public by design: two rows of plan names and limits, no customer data, and anon can only read it."
+    },
+    {
+      "check": "anon.table_readable",
+      "target": "public.plans",
+      "reason": "Same table: the live probe confirms the intended public read of the price list."
+    }
+  ],
+  "active": { "profile": "noteflow", "ai_probe_calls": 6 }
+}

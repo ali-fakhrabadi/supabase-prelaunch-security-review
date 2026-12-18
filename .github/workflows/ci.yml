@@ -39,6 +39,29 @@ jobs:
       - name: next build
         run: npm run build
 
+  checker:
+    name: prelaunch-check (lint, unit tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: checker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install (hash-pinned runtime dependencies)
+        run: |
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip install --no-deps --no-build-isolation -e .
+          python -m pip install pytest==8.4.2 ruff==0.14.10
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python -m pytest -q
+
   stack:
     name: Integration (RLS, webhook, AI limits) and Playwright e2e on the self-hosted stack
     runs-on: ubuntu-24.04
@@ -75,7 +98,18 @@ jobs:
             --no-progress aisaas-app:local
       - name: Unit and integration tests with coverage
         run: docker compose --profile tools run --rm -T toolbox npx vitest run --project unit --project integration --coverage
+      - name: Security regression tests (one file per finding, F-01 to F-09)
+        if: ${{ !cancelled() }}
+        run: docker compose --profile tools run --rm -T toolbox npx vitest run --project security --reporter=default --reporter=junit --outputFile.junit=review-output/security-tests.xml
+      - name: prelaunch-check against the running stack (database, anon key, secrets, webhook, headers, active probes)
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p review-output
+          docker compose --profile review build checker
+          docker compose --profile review run --rm -T checker scan --config review/prelaunch-check.json --repo /work --active \
+            --json review-output/prelaunch-check.json --markdown review-output/prelaunch-check.md
       - name: Playwright e2e (sign-up, checkout, AI summary)
+        if: ${{ !cancelled() }}
         run: docker compose --profile e2e run --rm -T -e CI=true e2e npx playwright test
       - name: Logs on failure
         if: failure()
@@ -87,6 +121,7 @@ jobs:
           name: test-reports
           path: |
             coverage/coverage-summary.json
+            review-output/
             playwright-report/
             test-results/
           retention-days: 14
