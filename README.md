@@ -1,3 +1,8 @@
+> [!WARNING]
+> **Deliberately vulnerable state.** This commit adds pre-launch features to the starter with
+> nine seeded security flaws (marked `[seeded flaw F-xx]` in the code), as the "before" state of a
+> pre-launch security review. Do not deploy it. The review and the fixes follow in later commits.
+
 # Next.js + Supabase + Stripe AI SaaS starter
 
 [![CI](https://github.com/ali-fakhrabadi/nextjs-supabase-ai-saas-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/ali-fakhrabadi/nextjs-supabase-ai-saas-starter/actions/workflows/ci.yml)

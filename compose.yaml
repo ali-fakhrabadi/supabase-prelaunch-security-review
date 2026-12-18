@@ -1,6 +1,7 @@
-# Self-hosted stack: Next.js app + Supabase (Postgres, GoTrue, PostgREST, gateway).
-# Only the app is published, on ${APP_BIND}:${APP_PORT} (127.0.0.1 by default). Postgres and the
-# Supabase API stay on the internal `backend` network.
+# Self-hosted stack: Next.js app + Supabase (Postgres, GoTrue, PostgREST, Storage, gateway).
+# The app is published on ${APP_BIND}:${APP_PORT} and the Supabase API gateway on
+# ${SUPABASE_PUBLIC_BIND}:${SUPABASE_PUBLIC_PORT} (both 127.0.0.1 by default), so the browser can
+# upload attachments to Storage directly. Postgres stays on the internal `backend` network.
 #
 #   node scripts/gen-env.mjs            # .env with random secrets (stripe-mock + fake LLM)
 #   docker compose --profile mock up -d --build
@@ -86,6 +87,39 @@ services:
       retries: 30
     networks: [backend]
 
+  storage:
+    image: supabase/storage-api:v1.98.7
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ANON_KEY: ${SUPABASE_ANON_KEY}
+      SERVICE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      STORAGE_PUBLIC_URL: ${SUPABASE_PUBLIC_URL:-http://localhost:8000}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: "10485760"
+      STORAGE_BACKEND: file
+      GLOBAL_S3_BUCKET: stub
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: stub
+      REGION: stub
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage-data:/var/lib/storage
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5000/status"]
+      start_period: 60s
+      start_interval: 2s
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [backend]
+
   migrate:
     image: supabase/postgres:17.12.0.010
     restart: "no"
@@ -93,6 +127,8 @@ services:
       db:
         condition: service_healthy
       auth:
+        condition: service_healthy
+      storage:
         condition: service_healthy
     entrypoint: ["sh", "/scripts/migrate.sh"]
     environment:
@@ -126,7 +162,7 @@ services:
     image: nginx:1.30.9-alpine
     restart: unless-stopped
     logging: *logging
-    depends_on: [auth, rest]
+    depends_on: [auth, rest, storage]
     environment:
       SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?run scripts/gen-env.mjs}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?run scripts/gen-env.mjs}
@@ -140,11 +176,16 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
-    networks: [backend]
+    ports:
+      - "${SUPABASE_PUBLIC_BIND:-127.0.0.1}:${SUPABASE_PUBLIC_PORT:-8000}:8000"
+    networks: [backend, edge]
 
   web:
     build:
       context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_PUBLIC_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
     image: ${APP_IMAGE:-aisaas-app:local}
     restart: unless-stopped
     logging: *logging
@@ -244,6 +285,7 @@ services:
 
 volumes:
   db-data:
+  storage-data:
 
 networks:
   backend:

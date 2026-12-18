@@ -197,6 +197,16 @@ export async function removeMember(orgId: string, userId: string) {
   revalidatePath(`/orgs/${orgId}/members`);
 }
 
+const memberRole = z.enum(["member", "admin"]);
+
+export async function changeMemberRole(orgId: string, userId: string, formData: FormData) {
+  const parsed = memberRole.safeParse(formData.get("role"));
+  if (!parsed.success) return;
+  const { supabase } = await requireMembership(orgId, ["owner"]);
+  await supabase.rpc("set_member_role", { p_org: orgId, p_user: userId, p_role: parsed.data });
+  revalidatePath(`/orgs/${orgId}/members`);
+}
+
 export async function acceptInvitation(token: string, _prev: FormState): Promise<FormState> {
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("accept_invitation", { p_token: token });

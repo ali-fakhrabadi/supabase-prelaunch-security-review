@@ -21,6 +21,12 @@ until [ "$(psql -tAc "select to_regclass('auth.users') is not null")" = "t" ]; d
   sleep 1
 done
 
+# Storage runs its own migrations on start; the app schema adds buckets and storage policies.
+until [ "$(psql -tAc "select to_regclass('storage.objects') is not null")" = "t" ]; do
+  echo "waiting for storage schema..."
+  sleep 1
+done
+
 psql -v ON_ERROR_STOP=1 -q <<'SQL'
 create schema if not exists supabase_migrations;
 create table if not exists supabase_migrations.schema_migrations (

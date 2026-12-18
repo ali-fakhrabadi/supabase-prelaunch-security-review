@@ -1,4 +1,4 @@
-import { inviteMember, removeMember, revokeInvitation } from "@/app/orgs/actions";
+import { changeMemberRole, inviteMember, removeMember, revokeInvitation } from "@/app/orgs/actions";
 import { ActionForm } from "@/components/action-form";
 import { Button, Card, Field } from "@/components/ui";
 import { requireMembership } from "@/lib/auth";
@@ -10,6 +10,9 @@ export default async function MembersPage({ params }: { params: Promise<{ orgId:
   const { supabase, user, role } = await requireMembership(orgId);
   const canManage = role === "owner" || role === "admin";
   const { data: members } = await supabase.rpc("list_org_members", { p_org: orgId });
+  const memberIds = (members ?? []).map((m: { user_id: string }) => m.user_id);
+  const { data: profiles } = await supabase.from("profiles").select("user_id, full_name").in("user_id", memberIds);
+  const nameOf = new Map((profiles ?? []).map((p) => [p.user_id as string, p.full_name as string | null]));
   const { data: invitations } = canManage
     ? await supabase.from("invitations").select("id, email, role, expires_at").eq("org_id", orgId).is("accepted_at", null).order("created_at")
     : { data: [] };
@@ -22,15 +25,29 @@ export default async function MembersPage({ params }: { params: Promise<{ orgId:
           {(members ?? []).map((m: { user_id: string; email: string; role: string }) => (
             <li key={m.user_id} className="flex items-center justify-between py-2 text-sm">
               <span>
+                {nameOf.get(m.user_id) ? `${nameOf.get(m.user_id)} · ` : ""}
                 {m.email} <span className="text-slate-600">· {m.role}</span>
               </span>
-              {canManage && m.role !== "owner" && m.user_id !== user.id ? (
-                <form action={removeMember.bind(null, orgId, m.user_id)}>
-                  <Button type="submit" variant="danger" className="px-2 py-1 text-xs">
-                    Remove
-                  </Button>
-                </form>
-              ) : null}
+              <span className="flex items-center gap-2">
+                {role === "owner" && m.role !== "owner" ? (
+                  <form action={changeMemberRole.bind(null, orgId, m.user_id)} className="flex items-center gap-1">
+                    <select name="role" defaultValue={m.role} aria-label={`Role of ${m.email}`} className="rounded border border-slate-300 px-1 py-1 text-xs">
+                      <option value="member">Member</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                    <Button type="submit" variant="secondary" className="px-2 py-1 text-xs">
+                      Save
+                    </Button>
+                  </form>
+                ) : null}
+                {canManage && m.role !== "owner" && m.user_id !== user.id ? (
+                  <form action={removeMember.bind(null, orgId, m.user_id)}>
+                    <Button type="submit" variant="danger" className="px-2 py-1 text-xs">
+                      Remove
+                    </Button>
+                  </form>
+                ) : null}
+              </span>
             </li>
           ))}
         </ul>

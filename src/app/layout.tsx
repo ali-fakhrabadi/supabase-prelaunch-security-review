@@ -24,6 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/#pricing" className="text-slate-700 hover:text-slate-950">
                 Pricing
               </Link>
+              <Link href="/support" className="text-slate-700 hover:text-slate-950">
+                Support
+              </Link>
             </div>
           </nav>
         </header>

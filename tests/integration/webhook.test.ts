@@ -71,29 +71,6 @@ beforeAll(async () => {
   expect(error).toBeNull();
 });
 
-describe("signature verification", () => {
-  it("rejects a missing signature", async () => {
-    expect((await deliver(subscriptionEvent({}), { noSignature: true })).status).toBe(400);
-  });
-
-  it("rejects a signature made with another secret", async () => {
-    expect((await deliver(subscriptionEvent({}), { secret: "whsec_attacker" })).status).toBe(400);
-  });
-
-  it("rejects a body changed after signing", async () => {
-    expect((await deliver(subscriptionEvent({}), { tamper: true })).status).toBe(400);
-  });
-
-  it("rejects a replay older than the 5 minute tolerance", async () => {
-    const old = Math.floor(Date.now() / 1000) - 600;
-    expect((await deliver(subscriptionEvent({}), { timestamp: old })).status).toBe(400);
-  });
-
-  it("nothing was written by the rejected deliveries", async () => {
-    expect(await plan()).toBe("free");
-  });
-});
-
 describe("subscription sync", () => {
   const t0 = Math.floor(Date.now() / 1000) - 100;
 

@@ -1,6 +1,6 @@
-# Supabase API gateway: a small stand-in for Kong that routes /auth/v1 and /rest/v1 and, like
-# Kong's key-auth, rejects requests that do not carry the anon or service-role key.
-# It is only reachable on the internal Docker network: the browser talks to Next.js, never to it.
+# Supabase API gateway: a small stand-in for Kong that routes /auth/v1, /rest/v1 and /storage/v1
+# and, like Kong's key-auth, rejects auth and REST requests that do not carry the anon or
+# service-role key. Storage checks the JWT itself; public bucket URLs need no key (as in Kong).
 
 # The keys are long JWTs, longer than nginx's default map bucket.
 map_hash_bucket_size 512;
@@ -45,6 +45,12 @@ server {
             return 401;
         }
         proxy_pass http://rest:3000/;
+    }
+
+    location /storage/v1/ {
+        client_max_body_size 10m;
+        proxy_set_header X-Forwarded-Prefix /storage/v1;
+        proxy_pass http://storage:5000/;
     }
 
     location / {

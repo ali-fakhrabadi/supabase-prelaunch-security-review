@@ -3,9 +3,11 @@ import { z } from "zod";
 
 import { deleteNote, summarizeNote } from "@/app/orgs/actions";
 import { ActionForm } from "@/components/action-form";
+import { AttachmentUploader } from "@/components/attachment-uploader";
 import { Button, Card } from "@/components/ui";
 import { requireMembership } from "@/lib/auth";
 import { noteSummarySchema } from "@/lib/ai/summarize";
+import { ATTACHMENTS_BUCKET, publicAttachmentUrl } from "@/lib/supabase/browser";
 
 export const metadata = { title: "Note" };
 
@@ -24,6 +26,7 @@ export default async function NotePage({ params }: { params: Promise<{ orgId: st
     .rpc("org_billing_status", { p_org: orgId })
     .single<{ plan_id: string; ai_monthly_limit: number; ai_used_this_month: number }>();
   const summary = noteSummarySchema.safeParse(note.summary);
+  const { data: files } = await supabase.storage.from(ATTACHMENTS_BUCKET).list(`${orgId}/${noteId}`);
 
   return (
     <div className="grid gap-6 md:grid-cols-[1.3fr_1fr]">
@@ -35,6 +38,17 @@ export default async function NotePage({ params }: { params: Promise<{ orgId: st
             Delete note
           </Button>
         </form>
+        <h3 className="mt-8 mb-2 font-medium">Attachments</h3>
+        <ul className="mb-3 list-disc pl-5 text-sm" data-testid="attachments">
+          {(files ?? []).map((f) => (
+            <li key={f.name}>
+              <a href={publicAttachmentUrl(`${orgId}/${noteId}/${f.name}`)} className="text-brand-700 underline">
+                {f.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <AttachmentUploader orgId={orgId} noteId={noteId} />
       </Card>
       <Card>
         <h2 className="text-lg font-semibold">AI summary</h2>
